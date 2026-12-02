@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+.gradio/
+data/raw_parquet/
+data/subset/**/*.jpeg
+models/best_during_training.keras

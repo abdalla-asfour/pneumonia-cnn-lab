@@ -1,0 +1,42 @@
+{
+  "test_metrics": {
+    "test_images": 60,
+    "TP": 26,
+    "TN": 25,
+    "FP": 5,
+    "FN": 4,
+    "accuracy": 0.85,
+    "precision": 0.8387096774193549,
+    "recall_sensitivity": 0.8666666666666667,
+    "specificity": 0.8333333333333334,
+    "f1_score": 0.8524590163934426,
+    "roc_auc": 0.9555555555555556,
+    "test_loss": 0.32284635305404663,
+    "final_training_loss": 0.29932600259780884,
+    "best_validation_loss": 0.33804967999458313
+  },
+  "efficiency": {
+    "training_time_seconds": 15.45,
+    "epochs_run": 10,
+    "best_epoch": 8,
+    "total_parameters": 4287905,
+    "model_file": "models/pneumonia_cnn.keras",
+    "model_size_mb": 16.42,
+    "inference_ms_per_image_mean": 4.21,
+    "inference_ms_per_image_std": 0.05,
+    "preprocessing_ms_per_image_mean": 3.36,
+    "inference_method": "batch size 1, model(x, training=False), 10 warm-up + 100 timed calls, time.perf_counter",
+    "hardware": "Apple M4 (Darwin 27.2.0), devices=['CPU'], TensorFlow 2.19.1"
+  },
+  "config": {
+    "img_size": 128,
+    "batch_size": 16,
+    "max_epochs": 10,
+    "learning_rate": 0.001,
+    "optimizer": "Adam",
+    "loss": "binary_crossentropy",
+    "seed": 42,
+    "positive_class": "Pneumonia",
+    "threshold": 0.5
+  }
+}
