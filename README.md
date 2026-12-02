@@ -4,7 +4,9 @@
 
 A convolutional neural network built from scratch (no pre-trained model) classifies chest X-rays as
 **Normal** or **Pneumonia**. It is trained on a limited, balanced set of 400 images and served through a
-Gradio web app deployed on Hugging Face Spaces.
+Gradio web app, and deployed on Hugging Face Spaces.
+
+**🔗 Live demo:** https://huggingface.co/spaces/abdalla-asfour/pneumonia-cnn-lab
 
 > **Disclaimer:** academic and research use only. The model is not clinically validated and must not be
 > used to diagnose, treat or guide medical decisions.
@@ -80,7 +82,9 @@ Augmentation uses small rotations, zoom, translation and contrast changes (no fl
 │   ├── metrics.json          # all test metrics + training time, model size, inference time
 │   ├── history.csv           # per-epoch training/validation loss and accuracy
 │   └── figures/              # sample images, augmentation, curves, confusion matrix, errors
-├── app/                      # Hugging Face Space (Gradio SDK)
+├── export_web_model.py       # exports the trained weights for the browser (static Space)
+├── space_static/             # deployed Hugging Face Space (static, TensorFlow.js)
+├── app/                      # Gradio app (runs locally; Gradio Spaces need HF PRO)
 │   ├── app.py
 │   ├── pneumonia_cnn.keras
 │   ├── requirements.txt
@@ -114,6 +118,14 @@ The app meets every functional requirement in section 8.1 of the lab sheet:
 * academic-use disclaimer
 
 Other image formats are rejected with a message.
+
+## Deployment
+
+* **Deployed (public URL):** https://huggingface.co/spaces/abdalla-asfour/pneumonia-cnn-lab
+* Hugging Face now requires a PRO subscription for Gradio and Docker Spaces on free CPU hardware (`402 Payment Required` when creating the Space). Static Spaces are free.
+* The deployed app is therefore a **static Space**. `export_web_model.py` writes the trained Keras weights to `weights.bin` and `manifest.json`. `space_static/app.js` rebuilds the same CNN with TensorFlow.js layers and loads those weights.
+* The browser reproduces the Python preprocessing exactly: PIL grayscale, then PIL BILINEAR resize with antialiasing, then division by 255. On the four example test images, browser and Python predictions agree to within about 3e-6.
+* The Gradio app (`app/app.py`) meets the same requirements and runs locally with `python app/app.py`.
 
 ## Limitations
 

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pneumonia Classification – Customized CNN</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2433; --muted:#5d6678; --line:#dfe3ea; --accent:#2457d6; --accent-ink:#fff; --warn:#b4540a; --track:#edf0f5; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#12151b; --card:#1b2029; --ink:#e7eaf0; --muted:#9aa3b5; --line:#2c3340; --accent:#5b8cff; --accent-ink:#0b1020; --warn:#f0a55a; --track:#262c38; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:1040px; margin:0 auto; padding:40px 20px 56px; }
+  h1 { font-size:28px; line-height:1.2; margin:0 0 10px; }
+  .lead { color:var(--muted); max-width:760px; margin:0 0 28px; }
+  .grid { display:grid; grid-template-columns:1.1fr 1fr; gap:20px; align-items:start; }
+  @media (max-width:800px) { .grid { grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; }
+  .card h2 { font-size:15px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:0 0 14px; }
+  .drop { position:relative; height:340px; border:2px dashed var(--line); border-radius:10px; display:flex; align-items:center; justify-content:center; text-align:center; color:var(--muted); cursor:pointer; overflow:hidden; background:var(--track); padding:12px; }
+  .drop:hover, .drop.over { border-color:var(--accent); }
+  .drop img { max-width:100%; max-height:100%; }
+  .file-row { margin-top:12px; font-size:14px; color:var(--muted); }
+  input[type=file] { font:inherit; color:var(--muted); max-width:100%; }
+  .buttons { display:flex; gap:10px; margin-top:14px; }
+  button { flex:1; font:600 15px/1 inherit; font-family:inherit; padding:13px; border-radius:9px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .examples { display:flex; gap:8px; margin-top:16px; flex-wrap:wrap; align-items:center; font-size:13px; color:var(--muted); }
+  .examples img { width:64px; height:64px; object-fit:cover; border-radius:6px; border:1px solid var(--line); cursor:pointer; }
+  .examples img:hover { border-color:var(--accent); }
+  .pred { font-size:30px; font-weight:700; margin:0 0 4px; }
+  .pred-sub { color:var(--muted); font-size:14px; margin:0 0 22px; min-height:1.5em; }
+  .bar { margin-bottom:16px; }
+  .bar-head { display:flex; justify-content:space-between; font-size:15px; margin-bottom:6px; }
+  .bar-head span:last-child { font-variant-numeric:tabular-nums; font-weight:600; }
+  .track { height:12px; background:var(--track); border-radius:6px; overflow:hidden; }
+  .fill { height:100%; width:0; background:var(--accent); border-radius:6px; transition:width .35s; }
+  #status { font-size:14px; color:var(--muted); margin:18px 0 0; word-break:break-word; }
+  .facts { margin-top:20px; font-size:14px; color:var(--muted); border-top:1px solid var(--line); padding-top:14px; }
+  .facts b { color:var(--ink); }
+  .disclaimer { margin-top:24px; padding:14px 16px; border-left:4px solid var(--warn); background:var(--card); border-radius:8px; font-size:14px; }
+  footer { margin-top:18px; font-size:13px; color:var(--muted); }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pneumonia Classification from Chest X-ray Images</h1>
+  <p class="lead">A <strong>customized Convolutional Neural Network</strong>, built and trained from scratch on a
+    <strong>limited dataset of 400 chest X-rays</strong>, classifies an image as <strong>Normal</strong> or
+    <strong>Pneumonia</strong>. Upload a JPG, JPEG or PNG image, check the preview, then click
+    <strong>Classify Image</strong>. The trained model runs in your browser with TensorFlow.js, so the image is not uploaded to any server.</p>
+
+  <div class="grid">
+    <section class="card" aria-label="Image upload">
+      <h2>1 · Upload chest X-ray</h2>
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose or drop an image">
+        <img id="preview" alt="Preview of the uploaded chest X-ray" hidden>
+        <span id="placeholder">Click to choose an image, or drag it here<br>(JPG, JPEG or PNG)</span>
+      </div>
+      <div class="file-row"><input type="file" id="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png"></div>
+      <div class="buttons">
+        <button id="classify" class="primary" disabled>Classify Image</button>
+        <button id="clear">Clear</button>
+      </div>
+      <div class="examples" id="examples">Test images (not used in training):</div>
+    </section>
+
+    <section class="card" aria-live="polite" aria-label="Prediction">
+      <h2>2 · Prediction</h2>
+      <p class="pred" id="prediction">–</p>
+      <p class="pred-sub" id="predSub"></p>
+      <div class="bar"><div class="bar-head"><span>Normal</span><span id="pNormal">–</span></div><div class="track"><div class="fill" id="barNormal"></div></div></div>
+      <div class="bar"><div class="bar-head"><span>Pneumonia</span><span id="pPneumonia">–</span></div><div class="track"><div class="fill" id="barPneumonia"></div></div></div>
+      <p id="status">Starting… If this message does not change, JavaScript is blocked.</p>
+      <div class="facts">
+        Model: 3 conv blocks (32-64-128) + BatchNorm, dropout 0.5, dense 128, sigmoid · 4.29 M parameters · input 128×128 grayscale.<br>
+        Independent test set (60 images): <b>accuracy 0.850</b>, precision 0.839, <b>recall 0.867</b>, specificity 0.833, F1 0.853, ROC-AUC 0.956.
+      </div>
+    </section>
+  </div>
+
+  <p class="disclaimer"><strong>Disclaimer:</strong> This application is for <strong>academic and research purposes only</strong>.
+    It is <strong>not a medical diagnostic tool</strong>, is not clinically validated, and must not be used to diagnose, treat or guide
+    medical decisions. Do not upload images that contain private patient information.</p>
+  <footer>Data: Chest X-Ray Images (Pneumonia), Kermany et al. 2018, CC BY 4.0 ·
+    Code: <a href="https://github.com/abdalla-asfour/pneumonia-cnn-lab" target="_blank" rel="noopener">github.com/abdalla-asfour/pneumonia-cnn-lab</a></footer>
+</main>
+<script src="tf.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
